@@ -34,7 +34,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AquaelConfigEntry) -> bo
 
     # The platforms identify the device from its advertisement. During startup
     # the Bluetooth proxy may not have reported it yet. Retry the whole entry
-    # instead of permanently skipping its GATT entities.
+    # instead of permanently skipping its GATT entities. A name-only packet is
+    # handled by async_find_advertisement.
     if async_find_advertisement(hass, address) is None:
         raise ConfigEntryNotReady(
             f"Waiting for a supported Aquael Bluetooth advertisement from {address}"

@@ -1,8 +1,7 @@
 """Decode Aquael BT Bluetooth advertisements."""
 
-from dataclasses import dataclass
-
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
@@ -78,10 +77,10 @@ def async_find_advertisement(
 ) -> AquaelAdvertisement | None:
     """Find a supported Aquael advertisement Home Assistant has seen.
 
-    The device sends its Aquael service data and its name in separate
-    packets. A proxy can report the name-only packet last, so the most recent
-    advertisement alone is not enough to identify the device. Also check what
-    every scanner has seen, and finally the advertised name.
+    Not every packet from the device carries the Aquael service data: a proxy
+    can report a packet with only the device name as the most recent one. So
+    the most recent advertisement alone is not enough to identify the device.
+    Also check what each scanner saw last, and finally the advertised name.
     """
     service_info = async_last_service_info(hass, address, connectable=False)
     if service_info is not None and (parsed := parse_advertisement(service_info)):
