@@ -2,10 +2,7 @@
 
 import logging
 
-from homeassistant.components.bluetooth import (
-    BluetoothScanningMode,
-    async_last_service_info,
-)
+from homeassistant.components.bluetooth import BluetoothScanningMode
 from homeassistant.components.bluetooth.passive_update_processor import (
     PassiveBluetoothProcessorCoordinator,
 )
@@ -15,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 
 from .gatt import remove_gatt_coordinator
-from .parser import parse_advertisement
+from .parser import async_find_advertisement, parse_advertisement
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,9 +34,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AquaelConfigEntry) -> bo
 
     # The platforms identify the device from its advertisement. During startup
     # the Bluetooth proxy may not have reported it yet. Retry the whole entry
-    # instead of permanently skipping its GATT entities.
-    service_info = async_last_service_info(hass, address, connectable=False)
-    if service_info is None or parse_advertisement(service_info) is None:
+    # instead of permanently skipping its GATT entities. A name-only packet is
+    # handled by async_find_advertisement.
+    if async_find_advertisement(hass, address) is None:
         raise ConfigEntryNotReady(
             f"Waiting for a supported Aquael Bluetooth advertisement from {address}"
         )

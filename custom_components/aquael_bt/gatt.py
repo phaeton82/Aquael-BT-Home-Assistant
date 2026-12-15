@@ -8,16 +8,13 @@ from datetime import timedelta
 
 from bleak import BleakClient
 from bleak_retry_connector import establish_connection
-from homeassistant.components.bluetooth import (
-    async_ble_device_from_address,
-    async_last_service_info,
-)
+from homeassistant.components.bluetooth import async_ble_device_from_address
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
-from .parser import parse_advertisement
+from .parser import async_find_advertisement
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -266,8 +263,7 @@ async def async_get_gatt_coordinator(
         if address is None:
             return None
 
-        service_info = async_last_service_info(hass, address, connectable=False)
-        parsed = parse_advertisement(service_info) if service_info else None
+        parsed = async_find_advertisement(hass, address)
         if parsed is None:
             return None
 
